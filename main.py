@@ -1,4 +1,7 @@
+import json
+
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 import ollama
 
@@ -20,3 +23,13 @@ def home():
 def chat(request: ChatRequest):
     response = ollama.chat(model=MODEL, messages=request.messages)
     return {"reply": response["message"]["content"]}
+
+
+@app.post("/chat/stream")
+def chat_stream(request: ChatRequest):
+    def generate():
+        stream = ollama.chat(model=MODEL, messages=request.messages, stream=True)
+        for chunk in stream:
+            yield chunk["message"]["content"]
+
+    return StreamingResponse(generate(), media_type="text/plain")
