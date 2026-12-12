@@ -1,7 +1,6 @@
-import json
-
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import ollama
 
@@ -33,3 +32,6 @@ def chat_stream(request: ChatRequest):
             yield chunk["message"]["content"]
 
     return StreamingResponse(generate(), media_type="text/plain")
+
+
+app.mount("/app", StaticFiles(directory="static", html=True), name="static")
